@@ -1,6 +1,12 @@
+"use client";
+
+import { toast } from "@/components/ui/toast";
+import { signIn } from "@/lib/auth-client";
 import { Button } from "@heroui/react";
 
 function GoogleIcon() {
+
+  
   return (
     <svg
       aria-hidden="true"
@@ -29,8 +35,56 @@ function GoogleIcon() {
 }
 
 export function ContinueWithGoogle() {
+  const handleGoogleSignIn = async () => {
+    const toastId = toast.add({
+      type: "loading",
+      title: "Connecting to Google",
+      description: "Opening Google sign-in. Please wait…",
+      timeout: 0,
+    });
+
+    try {
+      const result = await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (result?.error) {
+        toast.update(toastId, {
+          type: "error",
+          title: "Google sign-in failed",
+          description:
+            result.error.message ||
+            "We couldn't connect to Google. Please try again.",
+          timeout: 6000,
+          priority: "high",
+        });
+        return;
+      }
+
+      toast.update(toastId, {
+        type: "success",
+        title: "Redirecting to Google",
+        description: "Finish signing in from the Google window.",
+        timeout: 4000,
+      });
+    } catch (error) {
+      toast.update(toastId, {
+        type: "error",
+        title: "Google sign-in failed",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while connecting to Google. Please try again.",
+        timeout: 6000,
+        priority: "high",
+      });
+    }
+  };
+
   return (
     <Button
+      onClick={handleGoogleSignIn}
       type="button"
       variant="outline"
       fullWidth

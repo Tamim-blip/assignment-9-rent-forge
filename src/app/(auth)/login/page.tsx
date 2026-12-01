@@ -2,32 +2,61 @@
 
 import {
   Button,
-  Description,
+
   FieldError,
   Form,
   Input,
   Label,
   TextField,
 } from "@heroui/react";
-import { LogIn, ShieldCheck } from "lucide-react";
+import { LogIn } from "lucide-react";
 
 import { AuthDivider } from "@/components/auth/auth-divider";
 import { AuthFormCard } from "@/components/auth/auth-form-card";
 import { AuthSwitchLink } from "@/components/auth/auth-switch-link";
 import { ContinueWithGoogle } from "@/components/auth/continue-with-google";
+import { toast } from "@/components/ui/toast";
+import { signIn } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const onSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
+  const router = useRouter();
+
+  const onSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const data: Record<string, string> = {};
+    const userData = Object.fromEntries(formData.entries());
 
-    // Convert FormData to plain object
-    formData.forEach((value, key) => {
-      data[key] = value.toString();
+    const { data, error } = await signIn.email({
+      email: userData.email as string,
+      password: userData.password as string,
     });
 
-    alert(`Form submitted with: ${JSON.stringify(data, null, 2)}`);
+    if (error) {
+      toast.add({
+        type: "error",
+        title: "Sign in failed",
+        description:
+          error.message ||
+          "We couldn't sign you in. Check your email and password and try again.",
+        priority: "high",
+      });
+      return;
+    }
+
+    if (data) {
+      toast.add({
+        type: "success",
+        title: "Welcome back!",
+        description: data.user?.name
+          ? `Signed in as ${data.user.name}. Taking you home…`
+          : "You're signed in. Taking you home…",
+        timeout: 4000,
+      });
+
+      router.refresh();
+      router.push("/");
+    }
   };
 
   return (

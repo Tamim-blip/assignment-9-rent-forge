@@ -17,6 +17,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
+import { useSession } from "@/lib/auth-client";
+
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "All Equipment", href: "/equipment" },
@@ -29,6 +31,16 @@ const focusRing =
 
 function isActivePath(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+const DASHBOARD_ROLES = ["admin", "owner", "customar"] as const;
+type DashboardRole = (typeof DASHBOARD_ROLES)[number];
+
+function isDashboardRole(role: unknown): role is DashboardRole {
+  return (
+    typeof role === "string" &&
+    (DASHBOARD_ROLES as readonly string[]).includes(role)
+  );
 }
 
 function Brand({ onClick }: { onClick?: () => void }) {
@@ -54,6 +66,10 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const closeMobile = () => setMobileOpen(false);
+
+  const { data: session, isPending } = useSession();
+  const role = session?.user?.role;
+  const dashboardHref = isDashboardRole(role) ? `/dashBoard/${role}` : null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-navy/90 text-white backdrop-blur supports-backdrop-filter:bg-brand-navy/80">
@@ -88,27 +104,45 @@ export default function Navbar() {
 
         <div className="col-start-3 flex items-center justify-end gap-2">
           <div className="hidden items-center gap-2 lg:flex">
-            <Link
-              href="/login"
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "h-10 px-4 text-white/80 hover:bg-white/10 hover:text-white",
-                focusRing
-              )}
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              className={cn(
-                buttonVariants(),
-                "h-10 gap-1.5 bg-brand-orange px-4 text-white hover:bg-brand-orange/90",
-                focusRing
-              )}
-            >
-              Register
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
+            {!isPending &&
+              (session?.user ? (
+                dashboardHref && (
+                  <Link
+                    href={dashboardHref}
+                    className={cn(
+                      buttonVariants(),
+                      "h-10 gap-1.5 bg-brand-orange px-4 text-white hover:bg-brand-orange/90",
+                      focusRing
+                    )}
+                  >
+                    Dashboard
+                  </Link>
+                )
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className={cn(
+                      buttonVariants({ variant: "ghost" }),
+                      "h-10 px-4 text-white/80 hover:bg-white/10 hover:text-white",
+                      focusRing
+                    )}
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    className={cn(
+                      buttonVariants(),
+                      "h-10 gap-1.5 bg-brand-orange px-4 text-white hover:bg-brand-orange/90",
+                      focusRing
+                    )}
+                  >
+                    Register
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </>
+              ))}
           </div>
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -180,6 +214,23 @@ export default function Navbar() {
                 })}
               </nav>
 
+            {!isPending && session?.user && dashboardHref && (
+              <SheetFooter className="gap-2 border-t border-white/10 p-5">
+                <Link
+                  href={dashboardHref}
+                  onClick={closeMobile}
+                  className={cn(
+                    buttonVariants(),
+                    "h-10 w-full gap-1.5 bg-brand-orange text-white hover:bg-brand-orange/90",
+                    focusRing
+                  )}
+                >
+                  Dashboard
+                </Link>
+              </SheetFooter>
+            )}
+
+            {!isPending && !session?.user && (
               <SheetFooter className="gap-2 border-t border-white/10 p-5">
                 <Link
                   href="/login"
@@ -192,6 +243,7 @@ export default function Navbar() {
                 >
                   Login
                 </Link>
+
                 <Link
                   href="/register"
                   onClick={closeMobile}
@@ -205,6 +257,7 @@ export default function Navbar() {
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
               </SheetFooter>
+            )}
             </SheetContent>
           </Sheet>
         </div>
