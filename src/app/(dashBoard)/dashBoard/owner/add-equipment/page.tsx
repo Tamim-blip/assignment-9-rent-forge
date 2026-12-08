@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, Plus } from "lucide-react";
+import {
+  CircleDollarSign,
+  ImagePlus,
+  Loader2,
+  Package,
+  Plus,
+} from "lucide-react";
 
 import { EquipmentImageField } from "@/components/owner/equipment-image-field";
 import { Badge } from "@/components/ui/badge";
@@ -32,11 +38,21 @@ import { useSession } from "@/lib/auth-client";
 import { createEquipment } from "@/lib/action/equipments";
 import { uploadEquipmentImage } from "@/lib/action/upload-image";
 import type { EquipmentCondition, RentalType } from "@/types/equipment";
+import { useRouter } from "next/navigation";
 
 const CONDITION_OPTIONS = ["New", "Like new", "Good", "Fair"];
 
+const CATEGORY_OPTIONS = [
+  "Construction equipment",
+  "Home and electronics equipment",
+  "Farm equipment",
+  "Cleaning equipment",
+  "Event equipment",
+];
+
 export default function OwnerAddEquipmentPage() {
   const { data: session, isPending } = useSession();
+  const router = useRouter()
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageFieldKey, setImageFieldKey] = useState(0);
@@ -117,6 +133,8 @@ export default function OwnerAddEquipmentPage() {
       form.reset();
       setImageFile(null);
       setImageFieldKey((key) => key + 1);
+      router.push("/dashBoard/owner/equipment")
+
     } catch (error) {
       const message =
         error instanceof Error
@@ -180,13 +198,18 @@ export default function OwnerAddEquipmentPage() {
 
           <CardContent className="space-y-8">
             <section className="space-y-5">
-              <div>
-                <h2 className="font-heading text-base font-semibold text-brand-navy">
-                  Basic information
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  The name and description customers will see first.
-                </p>
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                  <Package className="size-4" />
+                </span>
+                <div>
+                  <h2 className="font-heading text-base font-semibold text-brand-navy">
+                    Basic information
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    The name and description customers will see first.
+                  </p>
+                </div>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -203,15 +226,24 @@ export default function OwnerAddEquipmentPage() {
 
                 <Field>
                   <FieldLabel htmlFor="category">Category</FieldLabel>
-                  <Input
+                  <NativeSelect
                     id="category"
                     name="category"
-                    placeholder="e.g. Power Tools"
-                    maxLength={60}
+                    defaultValue=""
                     required
-                  />
+                    className="w-full"
+                  >
+                    <NativeSelectOption value="" disabled>
+                      Select category
+                    </NativeSelectOption>
+                    {CATEGORY_OPTIONS.map((category) => (
+                      <NativeSelectOption key={category} value={category}>
+                        {category}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
                   <FieldDescription>
-                    Use a short, consistent category name.
+                    Choose the category that best matches the equipment.
                   </FieldDescription>
                 </Field>
 
@@ -283,13 +315,18 @@ export default function OwnerAddEquipmentPage() {
             </section>
 
             <section className="space-y-5 border-t border-border/70 pt-6">
-              <div>
-                <h2 className="font-heading text-base font-semibold text-brand-navy">
-                  Rental details
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Set how the equipment is priced and how many units you have.
-                </p>
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                  <CircleDollarSign className="size-4" />
+                </span>
+                <div>
+                  <h2 className="font-heading text-base font-semibold text-brand-navy">
+                    Rental details
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Set how the equipment is priced and how many units you have.
+                  </p>
+                </div>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -350,14 +387,19 @@ export default function OwnerAddEquipmentPage() {
             </section>
 
             <section className="space-y-5 border-t border-border/70 pt-6">
-              <div>
-                <h2 className="font-heading text-base font-semibold text-brand-navy">
-                  Photos and terms
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  A clear photo and fair rental terms help customers book with
-                  confidence.
-                </p>
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                  <ImagePlus className="size-4" />
+                </span>
+                <div>
+                  <h2 className="font-heading text-base font-semibold text-brand-navy">
+                    Photos and terms
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    A clear photo and fair rental terms help customers book with
+                    confidence.
+                  </p>
+                </div>
               </div>
 
               <EquipmentImageField

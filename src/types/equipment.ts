@@ -48,6 +48,12 @@ export type GetEquipmentsResult = {
   data?: Equipment[] | null;
 };
 
+export type GetEquipmentResult = {
+  success: boolean;
+  message: string;
+  data?: Equipment | null;
+};
+
 // The detail fields the owner can change in the edit form.
 // Image, owner and status are intentionally not editable here.
 export type EquipmentDetailsInput = {

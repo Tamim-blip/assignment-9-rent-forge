@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, Save } from "lucide-react";
+import {
+  CircleDollarSign,
+  FileText,
+  Loader2,
+  Package,
+  Save,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,14 +27,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 
-
+import { updateEquipment } from "@/lib/action/equipments";
 import type {
   Equipment,
   EquipmentCondition,
   EquipmentDetailsInput,
   RentalType,
 } from "@/types/equipment";
-import { updateEquipment } from "@/lib/action/equipments";
 
 type EditEquipmentDialogProps = {
   equipment: Equipment;
@@ -38,6 +43,13 @@ type EditEquipmentDialogProps = {
 
 const RENTAL_TYPES: RentalType[] = ["Daily", "Weekly", "Monthly"];
 const CONDITIONS: EquipmentCondition[] = ["New", "Like new", "Good", "Fair"];
+const CATEGORY_OPTIONS = [
+  "Construction equipment",
+  "Home and electronics equipment",
+  "Farm equipment",
+  "Cleaning equipment",
+  "Event equipment",
+];
 
 export function EditEquipmentDialog({
   equipment,
@@ -46,6 +58,11 @@ export function EditEquipmentDialog({
 }: EditEquipmentDialogProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState("");
+
+  // Older listings may have a custom category; keep it selectable so it is not lost.
+  const categoryOptions = CATEGORY_OPTIONS.includes(equipment.category)
+    ? CATEGORY_OPTIONS
+    : [equipment.category, ...CATEGORY_OPTIONS];
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -144,150 +161,210 @@ export function EditEquipmentDialog({
         <form
           onSubmit={handleSubmit}
           onChange={() => setFormError("")}
-          className="space-y-4"
+          className="space-y-6"
         >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="edit-name">Equipment name</FieldLabel>
-              <Input
-                id="edit-name"
-                name="name"
-                defaultValue={equipment.name}
-                maxLength={120}
-                required
-              />
-            </Field>
+          <section className="space-y-4">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                <Package className="size-4" />
+              </span>
+              <div>
+                <h3 className="font-heading text-sm font-semibold text-brand-navy">
+                  Basic information
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Name, category and identity of the equipment.
+                </p>
+              </div>
+            </div>
 
-            <Field>
-              <FieldLabel htmlFor="edit-category">Category</FieldLabel>
-              <Input
-                id="edit-category"
-                name="category"
-                defaultValue={equipment.category}
-                maxLength={60}
-                required
-              />
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field className="sm:col-span-2">
+                <FieldLabel htmlFor="edit-name">Equipment name</FieldLabel>
+                <Input
+                  id="edit-name"
+                  name="name"
+                  defaultValue={equipment.name}
+                  maxLength={120}
+                  required
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="edit-brand">Brand</FieldLabel>
-              <Input
-                id="edit-brand"
-                name="brand"
-                defaultValue={equipment.brand}
-                maxLength={60}
-                required
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-category">Category</FieldLabel>
+                <NativeSelect
+                  id="edit-category"
+                  name="category"
+                  defaultValue={equipment.category}
+                  required
+                  className="w-full"
+                >
+                  {categoryOptions.map((category) => (
+                    <NativeSelectOption key={category} value={category}>
+                      {category}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="edit-model">Model</FieldLabel>
-              <Input
-                id="edit-model"
-                name="model"
-                defaultValue={equipment.model}
-                maxLength={60}
-                required
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-brand">Brand</FieldLabel>
+                <Input
+                  id="edit-brand"
+                  name="brand"
+                  defaultValue={equipment.brand}
+                  maxLength={60}
+                  required
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="edit-location">Location</FieldLabel>
-              <Input
-                id="edit-location"
-                name="location"
-                defaultValue={equipment.location}
-                maxLength={120}
-                required
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-model">Model</FieldLabel>
+                <Input
+                  id="edit-model"
+                  name="model"
+                  defaultValue={equipment.model}
+                  maxLength={60}
+                  required
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="edit-price">Rental price</FieldLabel>
-              <Input
-                id="edit-price"
-                name="price"
-                type="number"
-                min="0.01"
-                step="0.01"
-                defaultValue={equipment.price}
-                required
-              />
-            </Field>
+              <Field className="sm:col-span-2">
+                <FieldLabel htmlFor="edit-location">Location</FieldLabel>
+                <Input
+                  id="edit-location"
+                  name="location"
+                  defaultValue={equipment.location}
+                  maxLength={120}
+                  required
+                />
+              </Field>
+            </div>
+          </section>
 
-            <Field>
-              <FieldLabel htmlFor="edit-rentalType">Rental type</FieldLabel>
-              <NativeSelect
-                id="edit-rentalType"
-                name="rentalType"
-                defaultValue={equipment.rentalType}
-                required
-                className="w-full"
-              >
-                {RENTAL_TYPES.map((type) => (
-                  <NativeSelectOption key={type} value={type}>
-                    {type}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
+          <section className="space-y-4 border-t border-border/70 pt-5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                <CircleDollarSign className="size-4" />
+              </span>
+              <div>
+                <h3 className="font-heading text-sm font-semibold text-brand-navy">
+                  Rental details
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Price, rental period and available units.
+                </p>
+              </div>
+            </div>
 
-            <Field>
-              <FieldLabel htmlFor="edit-quantity">Available quantity</FieldLabel>
-              <Input
-                id="edit-quantity"
-                name="quantity"
-                type="number"
-                min="1"
-                step="1"
-                defaultValue={equipment.quantity}
-                required
-              />
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="edit-price">Rental price</FieldLabel>
+                <Input
+                  id="edit-price"
+                  name="price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  defaultValue={equipment.price}
+                  required
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="edit-condition">Condition</FieldLabel>
-              <NativeSelect
-                id="edit-condition"
-                name="condition"
-                defaultValue={equipment.condition}
-                required
-                className="w-full"
-              >
-                {CONDITIONS.map((condition) => (
-                  <NativeSelectOption key={condition} value={condition}>
-                    {condition}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-rentalType">Rental type</FieldLabel>
+                <NativeSelect
+                  id="edit-rentalType"
+                  name="rentalType"
+                  defaultValue={equipment.rentalType}
+                  required
+                  className="w-full"
+                >
+                  {RENTAL_TYPES.map((type) => (
+                    <NativeSelectOption key={type} value={type}>
+                      {type}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
 
-            <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="edit-description">Description</FieldLabel>
-              <Textarea
-                id="edit-description"
-                name="description"
-                defaultValue={equipment.description}
-                maxLength={1000}
-                required
-                className="min-h-24"
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-quantity">
+                  Available quantity
+                </FieldLabel>
+                <Input
+                  id="edit-quantity"
+                  name="quantity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  defaultValue={equipment.quantity}
+                  required
+                />
+              </Field>
 
-            <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="edit-terms">
-                Rental terms and conditions
-              </FieldLabel>
-              <Textarea
-                id="edit-terms"
-                name="terms"
-                defaultValue={equipment.terms}
-                maxLength={1000}
-                required
-                className="min-h-24"
-              />
-            </Field>
-          </div>
+              <Field>
+                <FieldLabel htmlFor="edit-condition">Condition</FieldLabel>
+                <NativeSelect
+                  id="edit-condition"
+                  name="condition"
+                  defaultValue={equipment.condition}
+                  required
+                  className="w-full"
+                >
+                  {CONDITIONS.map((condition) => (
+                    <NativeSelectOption key={condition} value={condition}>
+                      {condition}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
+            </div>
+          </section>
+
+          <section className="space-y-4 border-t border-border/70 pt-5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                <FileText className="size-4" />
+              </span>
+              <div>
+                <h3 className="font-heading text-sm font-semibold text-brand-navy">
+                  Description and terms
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  What customers read before booking.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4">
+              <Field>
+                <FieldLabel htmlFor="edit-description">Description</FieldLabel>
+                <Textarea
+                  id="edit-description"
+                  name="description"
+                  defaultValue={equipment.description}
+                  maxLength={1000}
+                  required
+                  className="min-h-24"
+                />
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="edit-terms">
+                  Rental terms and conditions
+                </FieldLabel>
+                <Textarea
+                  id="edit-terms"
+                  name="terms"
+                  defaultValue={equipment.terms}
+                  maxLength={1000}
+                  required
+                  className="min-h-24"
+                />
+              </Field>
+            </div>
+          </section>
 
           {formError ? <FieldError>{formError}</FieldError> : null}
 

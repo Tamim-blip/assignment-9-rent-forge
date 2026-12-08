@@ -47,7 +47,7 @@ export function DeleteEquipmentDialog({
       toast.add({
         type: "success",
         title: "Equipment deleted",
-        description: `${equipment.name} was removed from your listings.`,
+        description: `${equipment.name} was deleted permanently.`,
         timeout: 4000,
       });
 
@@ -88,8 +88,8 @@ export function DeleteEquipmentDialog({
           </AlertDialogMedia>
           <AlertDialogTitle>Delete this equipment?</AlertDialogTitle>
           <AlertDialogDescription>
-            &quot;{equipment.name}&quot; will be permanently removed from your
-            listings. This cannot be undone.
+            &quot;{equipment.name}&quot; will be permanently removed. This
+            cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

@@ -2,6 +2,7 @@ import type {
   DeleteEquipmentResult,
   Equipment,
   EquipmentDetailsInput,
+  EquipmentStatus,
   NewEquipment,
   PostEquipmentResult,
   UpdateEquipmentResult,
@@ -59,8 +60,7 @@ export async function updateEquipment(
 /**
  * Deletes one of the owner's listings.
  * The ownerId is checked on the server so only the owner can delete it.
- */
-export async function deleteEquipment(
+ */export async function deleteEquipment(
   id: string,
   ownerId: string
 ): Promise<void> {
@@ -76,4 +76,29 @@ export async function deleteEquipment(
   if (!res.ok || !result.success) {
     throw new Error(result.message || "Could not delete the equipment.");
   }
+}
+
+/**
+ * Admin action: sets a listing's approval status.
+ * Only the status field is sent; the server validates the value.
+ */
+export async function updateEquipmentStatus(
+  id: string,
+  status: EquipmentStatus
+): Promise<Equipment> {
+  const res = await fetch(`${BASE_URL}/api/equipment/${id}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  });
+
+  const result = (await res.json()) as UpdateEquipmentResult;
+
+  if (!res.ok || !result.success || !result.data) {
+    throw new Error(result.message || "Could not update the status.");
+  }
+
+  return result.data;
 }
